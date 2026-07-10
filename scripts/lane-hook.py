@@ -22,6 +22,15 @@ def now_stamp():
     return datetime.now().isoformat(timespec="minutes")
 
 
+def lane_model(agent_type):
+    # agent_type → 面板 model 短名：车道显示厂商，Claude 家族杂役统一显示 claude
+    t = (agent_type or "").lower()
+    for m in ("grok", "codex", "fable", "opus", "sonnet", "haiku"):
+        if m in t:
+            return m
+    return "claude" if t in ("general-purpose", "claude", "explore", "plan") else (agent_type or "agent")
+
+
 def load():
     if os.path.exists(BOARD):
         with open(BOARD) as f:
@@ -78,7 +87,7 @@ def main():
                     "id": agent_id, "agent_id": agent_id,
                     "project": os.path.basename(payload.get("cwd") or ""),
                     "title": f"agent {agent_id[:8]}（等待回填）",
-                    "model": payload.get("agent_type", "agent"),
+                    "model": lane_model(payload.get("agent_type")),
                     "status": "running", "note": "hook 自动登记",
                     "started": now, "updated": now,
                 })
@@ -94,7 +103,7 @@ def main():
                 return
             by_agent = {"id": agent_id, "agent_id": agent_id,
                         "project": os.path.basename(payload.get("cwd") or ""),
-                        "model": payload.get("agent_type", "agent"),
+                        "model": lane_model(payload.get("agent_type")),
                         "started": now}
             data["lanes"].insert(0, by_agent)
         if desc and ("等待回填" in by_agent.get("title", "") or by_agent.get("title", "") == agent_id
