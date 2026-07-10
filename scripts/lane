@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# ============================================================
+# lane — 车道登记器（面板的语义状态写入口, fable-suite）
+# 用法:
+#   lane --id vox-v3 --project "Vox video" --title "v3 关键帧+VO" \
+#        --model grok --status running --note "五幕生产中"
+# status: running | awaiting-review | done | blocked | killed
+# 同 id 重复调用 = 更新（started 只写一次，updated 每次刷新）
+# hook 只知道开/停；awaiting-review / blocked 和人话 note
+# 是建筑师的职责，用本命令写入。
+# ============================================================
+import argparse
+import json
+import os
+from datetime import datetime
+
+BOARD = os.path.expanduser("~/.fable-advisor/board/lanes.json")
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--id", required=True)
+parser.add_argument("--project")
+parser.add_argument("--title")
+parser.add_argument("--model")
+parser.add_argument("--status")
+parser.add_argument("--note")
+args = parser.parse_args()
+
+os.makedirs(os.path.dirname(BOARD), exist_ok=True)
+data = {"lanes": []}
+if os.path.exists(BOARD):
+    with open(BOARD) as f:
+        data = json.load(f)
+
+now = datetime.now().isoformat(timespec="minutes")
+lane = next((l for l in data["lanes"] if l["id"] == args.id), None)
+if lane is None:
+    lane = {"id": args.id, "started": now}
+    data["lanes"].insert(0, lane)
+
+for key in ("project", "title", "model", "status", "note"):
+    value = getattr(args, key)
+    if value is not None:
+        lane[key] = value
+lane["updated"] = now
+
+tmp = BOARD + ".tmp"
+with open(tmp, "w") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+os.replace(tmp, BOARD)
+print(f"[lane] {args.id} → {lane.get('status', '?')}")

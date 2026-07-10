@@ -1,0 +1,17 @@
+{
+  "name": "fable-advisor-suite",
+  "metadata": {
+    "description": "Fable 当建筑师、跨厂商车道搬砖、localhost 面板看战局 —— 一次安装的完整体系。"
+  },
+  "owner": {
+    "name": "Nora He",
+    "url": "https://github.com/norahe0304-art"
+  },
+  "plugins": [
+    {
+      "name": "fable-suite",
+      "source": "./",
+      "description": "Cross-vendor implementation lanes (Grok 4.5 / GPT-5.5) + live lane board + Claude-family fallback protocol. Lanes based on DannyMac180/fable-advisor (MIT)."
+    }
+  ]
+}

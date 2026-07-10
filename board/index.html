@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fable-suite — 车道监控</title>
+<style>
+  /* ============================================================
+     fable-advisor board — 纯白极简，对齐 Nora 站点气质
+     ============================================================ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #ffffff;
+    color: #1a1a1a;
+    font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif;
+    padding: 64px clamp(24px, 6vw, 96px);
+  }
+  header { margin-bottom: 40px; }
+  h1 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  #meta {
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #9a9c9e;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 10px 150px 1fr 120px 110px;
+    gap: 0 20px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-top: 1px solid #ececec;
+  }
+  .lane:last-child { border-bottom: 1px solid #ececec; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; position: relative; top: -1px; }
+  .running       .dot { background: #2f6fed; animation: pulse 1.6s ease-in-out infinite; }
+  .awaiting-review .dot { background: #e8a13c; }
+  .done          .dot { background: #34a853; }
+  .blocked       .dot { background: #d93025; }
+  .killed        .dot { background: #b6b8ba; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  .project {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #66686a;
+  }
+  .title { font-size: 14px; font-weight: 400; }
+  .note { display: block; margin-top: 4px; font-size: 12px; color: #9a9c9e; }
+  .model {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #66686a;
+  }
+  .time { font-size: 11px; color: #9a9c9e; text-align: right; font-variant-numeric: tabular-nums; }
+  .status-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .running .status-label { color: #2f6fed; }
+  .awaiting-review .status-label { color: #e8a13c; }
+  .done .status-label { color: #34a853; }
+  .blocked .status-label { color: #d93025; }
+  .killed .status-label { color: #b6b8ba; }
+  #empty { padding: 48px 0; font-size: 13px; color: #9a9c9e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>fable-suite · 车道监控</h1>
+  <div id="meta">loading…</div>
+</header>
+<main id="lanes"></main>
+<div id="empty" hidden>暂无车道。指挥官开工后这里会亮起来。</div>
+
+<script>
+  // ISO 时间戳 (2026-07-10T14:33) → 面板短格式 (07-10 14:33)；旧格式原样透传
+  const fmt = s => s ? (s.includes("T") ? s.replace("T", " ").slice(5, 16) : s) : "?";
+
+  const STATUS_TEXT = {
+    "running": "推进中",
+    "awaiting-review": "等你验收",
+    "done": "完成",
+    "blocked": "受阻",
+    "killed": "已终止",
+  };
+
+  async function refresh() {
+    try {
+      const res = await fetch("lanes.json?t=" + Date.now());
+      const data = await res.json();
+      const lanes = data.lanes || [];
+      document.getElementById("meta").textContent =
+        lanes.filter(l => l.status === "running").length + " 条推进中 · " +
+        lanes.length + " 条在册 · 刷新于 " + new Date().toLocaleTimeString();
+      document.getElementById("empty").hidden = lanes.length > 0;
+      document.getElementById("lanes").innerHTML = lanes.map(l => `
+        <div class="lane ${l.status || "running"}">
+          <span class="dot"></span>
+          <span class="project">${l.project || ""}</span>
+          <span>
+            <span class="title">${l.title || l.id}</span>
+            ${l.note ? `<span class="note">${l.note}</span>` : ""}
+          </span>
+          <span>
+            <span class="status-label">${STATUS_TEXT[l.status] || l.status || ""}</span><br/>
+            <span class="model">${l.model || ""}</span>
+          </span>
+          <span class="time">起 ${fmt(l.started)}<br/>更 ${fmt(l.updated)}</span>
+        </div>`).join("");
+    } catch (e) {
+      document.getElementById("meta").textContent = "读取 lanes.json 失败：" + e.message;
+    }
+  }
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</body>
+</html>

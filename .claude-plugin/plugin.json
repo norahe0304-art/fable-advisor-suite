@@ -1,0 +1,19 @@
+{
+  "name": "fable-suite",
+  "version": "1.0.0",
+  "description": "Architect-as-orchestrator, fully observable: Fable writes specs and verdicts, Grok 4.5 / GPT-5.5 lanes do the typing, every lane lights up on a live board at localhost:4747, and a Claude-family hand-raise protocol backstops when the CLI lanes are down.",
+  "author": {
+    "name": "Nora He",
+    "url": "https://github.com/norahe0304-art"
+  },
+  "license": "MIT",
+  "keywords": [
+    "orchestration",
+    "model-routing",
+    "grok",
+    "codex",
+    "lane-board",
+    "observability",
+    "advisor"
+  ]
+}

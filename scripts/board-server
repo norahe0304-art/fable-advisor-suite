@@ -1,0 +1,22 @@
+#!/bin/zsh
+# ============================================================
+# board-server — 启动/打开车道监控面板 (fable-suite)
+# 幂等：已在跑就只开浏览器。
+# 页面随插件分发，数据住 ~/.fable-advisor/board/（插件升级
+# 会整体替换插件目录，运行时数据绝不能住在插件里）——
+# 所以每次启动把插件里的 index.html 刷进数据目录再服务。
+# ============================================================
+PORT="${FABLE_BOARD_PORT:-4747}"
+PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+DATA_DIR="$HOME/.fable-advisor/board"
+
+mkdir -p "$DATA_DIR"
+cp "$PLUGIN_DIR/board/index.html" "$DATA_DIR/index.html"
+[ -f "$DATA_DIR/lanes.json" ] || echo '{"lanes": []}' > "$DATA_DIR/lanes.json"
+
+if ! lsof -nP -i :$PORT >/dev/null 2>&1; then
+  nohup python3 -m http.server $PORT --directory "$DATA_DIR" >/dev/null 2>&1 &
+  sleep 0.5
+fi
+open "http://localhost:$PORT"
+echo "[board] http://localhost:$PORT"
